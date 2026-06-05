@@ -128,35 +128,68 @@ class _DynamicListingFormState extends State<DynamicListingForm> {
       children: [
         ...formElements,
         AppSpacing.spacing12.height,
-        ElevatedButton.icon(
-          onPressed: widget.state.isSaving
-              ? null
-              : () {
-                  context.read<CreateBloc>().add(const SubmitFormEvent());
-                },
-          icon: widget.state.isSaving
-              ? const SizedBox(
-                  width: AppSpacing.spacing20,
-                  height: AppSpacing.spacing20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.white,
+        Container(
+          decoration: BoxDecoration(
+            gradient: widget.state.isSaving
+                ? null
+                : const LinearGradient(
+                    colors: [AppColors.primary, AppColors.primaryLight],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
                   ),
-                )
-              : const Icon(Icons.publish_rounded),
-          label: Text(
-            widget.state.isSaving
-                ? AppStrings.publishing
-                : AppStrings.publishListing,
+            color: widget.state.isSaving ? AppColors.surfaceAccent : null,
+            borderRadius: AppSpacing.borderRadius12,
+            boxShadow: widget.state.isSaving
+                ? null
+                : [
+                    BoxShadow(
+                      color: AppColors.primaryLight.withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
           ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.white,
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.spacing12),
-            shape: const RoundedRectangleBorder(
-              borderRadius: AppSpacing.borderRadius12,
+          child: ElevatedButton.icon(
+            onPressed: widget.state.isSaving
+                ? null
+                : () {
+                    context.read<CreateBloc>().add(const SubmitFormEvent());
+                  },
+            icon: widget.state.isSaving
+                ? const SizedBox(
+                    width: AppSpacing.spacing20,
+                    height: AppSpacing.spacing20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary,
+                    ),
+                  )
+                : const Icon(
+                    Icons.publish_rounded,
+                    color: AppColors.white,
+                    size: AppSpacing.spacing20,
+                  ),
+            label: Text(
+              widget.state.isSaving
+                  ? AppStrings.publishing
+                  : AppStrings.publishListing,
+              style: AppTextStyle.titleMedium.copyWith(
+                color: widget.state.isSaving
+                    ? AppColors.textMuted
+                    : AppColors.white,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+              ),
             ),
-            elevation: 2,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              foregroundColor: AppColors.white,
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.spacing16),
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppSpacing.borderRadius12,
+              ),
+            ),
           ),
         ),
       ],

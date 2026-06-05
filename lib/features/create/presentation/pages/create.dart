@@ -29,6 +29,27 @@ class _CreateState extends State<Create> {
 class CreateView extends StatelessWidget {
   const CreateView({super.key});
 
+  Color _getCategoryColor(String categoryId) {
+    switch (categoryId) {
+      case 'cars':
+        return AppColors.primaryLight;
+      case 'two_wheelers':
+        return AppColors.tagPurple;
+      case 'mobiles':
+        return AppColors.secondary;
+      case 'laptops':
+        return AppColors.warning;
+      case 'cameras':
+        return AppColors.tagRed;
+      case 'properties':
+        return AppColors.tagBlue;
+      case 'fashion':
+        return AppColors.tagPink;
+      default:
+        return AppColors.primary;
+    }
+  }
+
   String _getTitle(int step) {
     switch (step) {
       case 1:
@@ -129,6 +150,7 @@ class CreateView extends StatelessWidget {
             return CategoryCard(
               name: cat['name'] as String,
               icon: cat['icon'] as IconData,
+              color: _getCategoryColor(cat['id'] as String),
               onTap: () {
                 context.read<CreateBloc>().add(
                   SelectCategoryEvent(cat['id'] as String),
@@ -169,6 +191,7 @@ class CreateView extends StatelessWidget {
             return SubCategoryListTile(
               name: sub['name'] as String,
               icon: sub['icon'] as IconData?,
+              color: _getCategoryColor(state.selectedCategory!),
               onTap: () {
                 context.read<CreateBloc>().add(
                   SelectSubCategoryEvent(sub['id'] as String),

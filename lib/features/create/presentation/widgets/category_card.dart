@@ -8,12 +8,14 @@ class CategoryCard extends StatelessWidget {
   final String name;
   final IconData icon;
   final VoidCallback onTap;
+  final Color? color;
 
   const CategoryCard({
     super.key,
     required this.name,
     required this.icon,
     required this.onTap,
+    this.color,
   });
 
   @override
@@ -40,12 +42,12 @@ class CategoryCard extends StatelessWidget {
             Container(
               padding: AppSpacing.all12,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
+                color: (color ?? AppColors.primaryLight).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 icon,
-                color: AppColors.primaryLight,
+                color: color ?? AppColors.primaryLight,
                 size: AppSpacing.spacing28,
               ),
             ),

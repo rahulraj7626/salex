@@ -7,12 +7,14 @@ class SubCategoryListTile extends StatelessWidget {
   final String name;
   final IconData? icon;
   final VoidCallback onTap;
+  final Color? color;
 
   const SubCategoryListTile({
     super.key,
     required this.name,
     this.icon,
     required this.onTap,
+    this.color,
   });
 
   @override
@@ -23,7 +25,7 @@ class SubCategoryListTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.spacing16,
-          vertical: AppSpacing.spacing16,
+          vertical: AppSpacing.spacing12,
         ),
         decoration: BoxDecoration(
           color: AppColors.surface,
@@ -36,10 +38,19 @@ class SubCategoryListTile extends StatelessWidget {
             Row(
               children: [
                 if (icon != null) ...[
-                  Icon(
-                    icon,
-                    color: AppColors.primaryLight,
-                    size: AppSpacing.spacing24,
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.spacing8),
+                    decoration: BoxDecoration(
+                      color: (color ?? AppColors.primaryLight).withValues(
+                        alpha: 0.1,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      icon,
+                      color: color ?? AppColors.primaryLight,
+                      size: AppSpacing.spacing24,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.spacing12),
                 ],
