@@ -33,12 +33,23 @@ class CustomDropdownField extends StatelessWidget {
           children: [
             Text(label, style: AppTextStyle.labelLarge),
             const SizedBox(width: AppSpacing.spacing4),
-            const Text('*', style: TextStyle(color: AppColors.error)),
+            Text(
+              '*',
+              style: AppTextStyle.bodyLarge.copyWith(color: AppColors.error),
+            ),
           ],
         ),
-        const SizedBox(height: AppSpacing.spacing8),
+        const SizedBox(height: AppSpacing.spacing4),
         DropdownButtonFormField<String>(
-          value: selectedValue,
+          initialValue: selectedValue,
+          hint: Text(
+            placeholder,
+            style: AppTextStyle.bodyMedium.copyWith(color: AppColors.textMuted),
+          ),
+          disabledHint: Text(
+            placeholder,
+            style: AppTextStyle.bodyMedium.copyWith(color: AppColors.textMuted),
+          ),
           items: options.map((opt) {
             return DropdownMenuItem<String>(
               value: opt.value,
@@ -52,23 +63,21 @@ class CustomDropdownField extends StatelessWidget {
               color: AppColors.textMuted,
             ),
             filled: true,
-            fillColor: isEnabled
-                ? AppColors.surfaceAccent.withValues(alpha: 0.5)
-                : AppColors.background,
+            fillColor: isEnabled ? AppColors.surface : AppColors.surfaceAccent,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.spacing16,
-              vertical: 16,
+              horizontal: AppSpacing.spacing12,
+              vertical: AppSpacing.spacing8,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppSpacing.borderRadius12,
               borderSide: const BorderSide(color: AppColors.border),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppSpacing.borderRadius12,
               borderSide: const BorderSide(color: AppColors.primary),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppSpacing.borderRadius12,
               borderSide: const BorderSide(color: AppColors.border),
             ),
             errorText: errorText,
@@ -79,7 +88,7 @@ class CustomDropdownField extends StatelessWidget {
             color: isEnabled ? AppColors.textSecondary : AppColors.textMuted,
           ),
           dropdownColor: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppSpacing.borderRadius12,
         ),
       ],
     );

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salex/core/utils/app_colors.dart';
 import 'package:salex/core/utils/app_spacing.dart';
+import 'package:salex/core/utils/app_strings.dart';
 import 'package:salex/core/utils/app_text_style.dart';
+import 'package:salex/core/utils/size_extension.dart';
 import 'package:salex/features/create/presentation/pages/create.dart';
 import 'package:salex/features/home/presentation/bloc/home_bloc.dart';
 import 'package:salex/features/home/presentation/bloc/home_event.dart';
@@ -33,20 +35,20 @@ class HomeView extends StatelessWidget {
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(AppSpacing.spacing8),
+              padding: AppSpacing.all8,
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppSpacing.borderRadius8,
               ),
               child: const Icon(
                 Icons.storefront_rounded,
                 color: AppColors.primaryLight,
-                size: 20,
+                size: AppSpacing.spacing20,
               ),
             ),
             const SizedBox(width: AppSpacing.spacing12),
             Text(
-              'Salex Listings Hub',
+              AppStrings.homeTitle,
               style: AppTextStyle.titleLarge.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -57,7 +59,7 @@ class HomeView extends StatelessWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.spacing16),
+            padding: const EdgeInsets.all(AppSpacing.spacing12),
             child: InkWell(
               onTap: () async {
                 final result = await Navigator.push(
@@ -68,19 +70,19 @@ class HomeView extends StatelessWidget {
                   context.read<HomeBloc>().add(const LoadListingsEvent());
                 }
               },
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppSpacing.borderRadius16,
               child: Container(
-                padding: const EdgeInsets.all(AppSpacing.spacing20),
+                padding: const EdgeInsets.all(AppSpacing.spacing12),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.primary, Color(0xFF4F46E5)],
+                    colors: [AppColors.primary, AppColors.secondary],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: AppSpacing.borderRadius16,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.3),
+                      color: AppColors.shadow,
                       blurRadius: 12,
                       offset: const Offset(0, 6),
                     ),
@@ -93,32 +95,32 @@ class HomeView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Sell Your Items',
+                            AppStrings.sellYourItems,
                             style: AppTextStyle.titleLarge.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: AppColors.white,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          AppSpacing.spacing4.height,
                           Text(
-                            'List your cars, electronics, properties, fashion and more in seconds.',
+                            AppStrings.sellYourItemsSubtitle,
                             style: AppTextStyle.bodyMedium.copyWith(
-                              color: Colors.white.withValues(alpha: 0.85),
+                              color: AppColors.white.withValues(alpha: 0.85),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    AppSpacing.spacing12.width,
                     Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: const BoxDecoration(
-                        color: Colors.white24,
+                      padding: const EdgeInsets.all(AppSpacing.spacing8),
+                      decoration: BoxDecoration(
+                        color: AppColors.white.withValues(alpha: 0.24),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.add_photo_alternate_rounded,
-                        color: Colors.white,
+                        color: AppColors.white,
                         size: 28,
                       ),
                     ),
@@ -141,7 +143,7 @@ class HomeView extends StatelessWidget {
           }
         },
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.white,
         child: const Icon(Icons.add_rounded),
       ),
     );

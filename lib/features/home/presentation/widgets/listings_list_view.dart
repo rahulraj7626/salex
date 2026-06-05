@@ -3,13 +3,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salex/core/domain/entities/listing.dart';
 import 'package:salex/core/utils/app_colors.dart';
 import 'package:salex/core/utils/app_spacing.dart';
+import 'package:salex/core/utils/app_strings.dart';
 import 'package:salex/core/utils/app_text_style.dart';
+import 'package:salex/core/utils/category_images.dart';
 import 'package:salex/core/utils/size_extension.dart';
 import 'package:salex/features/create/presentation/pages/create.dart';
 
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
 import '../bloc/home_state.dart';
+import 'details.dart';
 
 class ListingsListView extends StatelessWidget {
   const ListingsListView({super.key});
@@ -54,14 +57,14 @@ class ListingsListView extends StatelessWidget {
                   ),
                   AppSpacing.spacing24.height,
                   Text(
-                    'No Listings Yet',
+                    AppStrings.noListingsYet,
                     style: AppTextStyle.titleLarge.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   AppSpacing.spacing8.height,
                   Text(
-                    'Your active classified ads will appear here.\nTap the Create tab to publish your first ad.',
+                    AppStrings.noListingsSubtitle,
                     style: AppTextStyle.bodyMedium.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -79,16 +82,16 @@ class ListingsListView extends StatelessWidget {
                       }
                     },
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('Create Listing'),
+                    label: Text(AppStrings.createListing),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.textPrimary,
+                      foregroundColor: AppColors.white,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
+                        horizontal: AppSpacing.spacing24,
+                        vertical: AppSpacing.spacing12,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppSpacing.borderRadius12,
                       ),
                     ),
                   ),
@@ -100,9 +103,9 @@ class ListingsListView extends StatelessWidget {
 
         if (state is HomeLoaded) {
           return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.spacing16),
+            padding: const EdgeInsets.all(AppSpacing.spacing12),
             itemCount: state.listings.length,
-            separatorBuilder: (context, index) => AppSpacing.spacing16.height,
+            separatorBuilder: (context, index) => AppSpacing.spacing12.height,
             itemBuilder: (context, index) {
               final listing = state.listings[index];
               return _ListingCard(listing: listing);
@@ -141,7 +144,7 @@ class _ListingCard extends StatelessWidget {
       case 'cars':
         return AppColors.primaryLight;
       case 'two_wheelers':
-        return const Color(0xFFA855F7); // Purple
+        return AppColors.tagPurple;
       case 'mobiles':
         return AppColors.secondary;
       case 'laptops':
@@ -156,152 +159,280 @@ class _ListingCard extends StatelessWidget {
     return cat[0].toUpperCase() + cat.substring(1);
   }
 
+  List<String> _getRelevantPoints() {
+    final List<String> points = [];
+
+    switch (listing.category) {
+      case 'cars':
+      case 'two_wheelers':
+        if (listing.brand != null && listing.brand!.isNotEmpty) {
+          points.add(
+            listing.brand!.replaceAll(RegExp(r'.*_'), '').toUpperCase(),
+          );
+        }
+        if (listing.model != null && listing.model!.isNotEmpty) {
+          points.add(listing.model!.replaceAll('_', ' ').toUpperCase());
+        }
+        if (listing.year != null) {
+          points.add(listing.year.toString());
+        }
+        if (listing.kms != null) {
+          points.add(AppStrings.kmsLabel(listing.kms.toString()));
+        }
+        break;
+
+      case 'mobiles':
+      case 'laptops':
+      case 'cameras':
+        if (listing.brand != null && listing.brand!.isNotEmpty) {
+          points.add(
+            listing.brand!.replaceAll(RegExp(r'.*_'), '').toUpperCase(),
+          );
+        }
+        if (listing.storage != null && listing.storage!.isNotEmpty) {
+          points.add(listing.storage!);
+        }
+        if (listing.condition != null && listing.condition!.isNotEmpty) {
+          points.add(listing.condition!);
+        }
+        break;
+
+      case 'properties':
+        if (listing.purpose != null && listing.purpose!.isNotEmpty) {
+          points.add(listing.purpose!.toUpperCase());
+        }
+        if (listing.bhk != null && listing.bhk!.isNotEmpty) {
+          points.add(AppStrings.bhkLabel(listing.bhk!));
+        }
+        if (listing.cent != null) {
+          points.add(AppStrings.centLabel(listing.cent!.toString()));
+        }
+        if (listing.sqft != null) {
+          points.add(AppStrings.sqftLabel(listing.sqft!.toString()));
+        }
+        break;
+
+      case 'fashion':
+        if (listing.brand != null && listing.brand!.isNotEmpty) {
+          points.add(
+            listing.brand!.replaceAll(RegExp(r'.*_'), '').toUpperCase(),
+          );
+        }
+        if (listing.size != null && listing.size!.isNotEmpty) {
+          points.add(AppStrings.sizeLabel(listing.size!.toUpperCase()));
+        }
+        if (listing.condition != null && listing.condition!.isNotEmpty) {
+          points.add(listing.condition!);
+        }
+        break;
+
+      default:
+        if (listing.brand != null && listing.brand!.isNotEmpty) {
+          points.add(
+            listing.brand!.replaceAll(RegExp(r'.*_'), '').toUpperCase(),
+          );
+        }
+    }
+
+    return points;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final themeColor = _getIconColor();
+    final points = _getRelevantPoints();
+
     return InkWell(
-      onTap: () => _showDetailsDialog(context),
-      borderRadius: BorderRadius.circular(16),
+      onTap: () async {
+        final result = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DetailsScreen(
+              listing: listing,
+              homeBloc: context.read<HomeBloc>(),
+            ),
+          ),
+        );
+        if (result == true && context.mounted) {
+          context.read<HomeBloc>().add(const LoadListingsEvent());
+        }
+      },
+      borderRadius: AppSpacing.borderRadius16,
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.spacing16),
+        height: 112.0,
+        padding: const EdgeInsets.all(AppSpacing.spacing12),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+          color: themeColor.withValues(alpha: 0.07),
+          borderRadius: AppSpacing.borderRadius16,
+          border: Border.all(
+            color: themeColor.withValues(alpha: 0.15),
+            width: 1,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
+              color: AppColors.shadow.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Left icon container
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.spacing12),
-              decoration: BoxDecoration(
-                color: _getIconColor().withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
+            Hero(
+              tag: 'listing_image_${listing.id}',
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  borderRadius: AppSpacing.borderRadius12,
+                  boxShadow: [
+                    BoxShadow(
+                      color: themeColor.withValues(alpha: 0.15),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: AppSpacing.borderRadius12,
+                  child: Image.network(
+                    CategoryImages.getImagesList(
+                      category: listing.category,
+                      subCategory: listing.subCategory,
+                    ).first,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      color: themeColor,
+                      child: Center(
+                        child: Icon(
+                          _getIcon(),
+                          color: AppColors.white,
+                          size: AppSpacing.spacing32,
+                        ),
+                      ),
+                    ),
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Container(
+                        color: themeColor.withValues(alpha: 0.1),
+                        child: const Center(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
-              child: Icon(_getIcon(), color: _getIconColor(), size: 28),
             ),
-            AppSpacing.spacing16.width,
-
-            // Text contents
+            AppSpacing.spacing12.width,
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  Text(
+                    _getCategoryText().toUpperCase(),
+                    style: AppTextStyle.bodySmall.copyWith(
+                      color: themeColor.withValues(alpha: 0.85),
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    listing.title,
+                    style: AppTextStyle.titleMedium.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    listing.description,
+                    style: AppTextStyle.bodyMedium.copyWith(
+                      color: AppColors.textSecondary,
+                      height: 1.25,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  AppSpacing.spacing8.height,
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Text(
-                          listing.title,
-                          style: AppTextStyle.titleMedium,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (listing.price != null)
+                      if (listing.price != null) ...[
                         Text(
                           '₹${listing.price!.toStringAsFixed(0)}',
-                          style: AppTextStyle.titleMedium.copyWith(
+                          style: AppTextStyle.titleSmall.copyWith(
                             color: AppColors.accent,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                    ],
-                  ),
-                  AppSpacing.spacing4.height,
-                  Text(
-                    listing.description,
-                    style: AppTextStyle.bodySmall,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  AppSpacing.spacing12.height,
-
-                  // Attribute chips
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      _buildChip(_getCategoryText(), Colors.grey),
-                      if (listing.kms != null)
-                        _buildChip('${listing.kms} km', Colors.indigo),
-                      if (listing.year != null)
-                        _buildChip(listing.year.toString(), Colors.blue),
-                      if (listing.storage != null &&
-                          listing.storage!.isNotEmpty)
-                        _buildChip(listing.storage!, Colors.teal),
-                      if (listing.condition != null &&
-                          listing.condition!.isNotEmpty)
-                        _buildChip(listing.condition!, Colors.amber),
-                      if (listing.brand != null && listing.brand!.isNotEmpty)
-                        _buildChip(
-                          listing.brand!
-                              .replaceAll(RegExp(r'.*_'), '')
-                              .toUpperCase(),
-                          Colors.purple,
-                        ),
-                      if (listing.model != null && listing.model!.isNotEmpty)
-                        _buildChip(
-                          listing.model!.replaceAll('_', ' ').toUpperCase(),
-                          Colors.cyan,
-                        ),
-                      if (listing.transmission != null &&
-                          listing.transmission!.isNotEmpty)
-                        _buildChip(
-                          listing.transmission!.toUpperCase(),
-                          Colors.orange,
-                        ),
-                      if (listing.fuel != null && listing.fuel!.isNotEmpty)
-                        _buildChip(listing.fuel!.toUpperCase(), Colors.red),
-                      if (listing.size != null && listing.size!.isNotEmpty)
-                        _buildChip(
-                          'Size: ${listing.size!.toUpperCase()}',
-                          Colors.pink,
+                        if (points.isNotEmpty) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            '•',
+                            style: AppTextStyle.bodySmall.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                      ],
+                      if (points.isNotEmpty)
+                        Expanded(
+                          child: Text(
+                            points.join('  •  '),
+                            style: AppTextStyle.bodyMedium.copyWith(
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                     ],
                   ),
                 ],
               ),
             ),
-
-            // Delete button
-            IconButton(
-              onPressed: () => _confirmDelete(context),
-              icon: const Icon(
-                Icons.delete_outline_rounded,
-                color: AppColors.error,
-                size: 20,
+            AppSpacing.spacing8.width,
+            InkWell(
+              onTap: () => _confirmDelete(context),
+              borderRadius: AppSpacing.borderRadius8,
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: AppSpacing.borderRadius8,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.shadow.withValues(alpha: 0.12),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.error,
+                    size: 18,
+                  ),
+                ),
               ),
-              splashRadius: 20,
-              tooltip: 'Delete Listing',
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildChip(String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        label,
-        style: AppTextStyle.bodySmall.copyWith(
-          color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
         ),
       ),
     );
@@ -313,17 +444,22 @@ class _ListingCard extends StatelessWidget {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: AppColors.surface,
-          title: Text('Delete Listing', style: AppTextStyle.titleLarge),
+          title: const Text(
+            AppStrings.deleteListing,
+            style: AppTextStyle.titleLarge,
+          ),
           content: Text(
-            'Are you sure you want to delete "${listing.title}"? This action cannot be undone.',
+            AppStrings.deleteListingConfirm(listing.title),
             style: AppTextStyle.bodyMedium,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text(
-                'Cancel',
-                style: TextStyle(color: AppColors.textSecondary),
+              child: Text(
+                AppStrings.cancel,
+                style: AppTextStyle.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
             ElevatedButton(
@@ -332,187 +468,20 @@ class _ListingCard extends StatelessWidget {
                 Navigator.of(dialogContext).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Listing deleted successfully'),
+                    content: Text(AppStrings.listingDeletedSuccess),
                     backgroundColor: AppColors.error,
                   ),
                 );
               },
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: Colors.white),
+              child: Text(
+                AppStrings.delete,
+                style: AppTextStyle.labelLarge.copyWith(color: AppColors.white),
               ),
             ),
           ],
         );
       },
-    );
-  }
-
-  void _showDetailsDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 500),
-            padding: const EdgeInsets.all(AppSpacing.spacing24),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border, width: 1.5),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        listing.title,
-                        style: AppTextStyle.displayMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-                AppSpacing.spacing16.height,
-
-                // Metadata cards
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      _getCategoryText(),
-                      style: AppTextStyle.titleSmall.copyWith(
-                        color: _getIconColor(),
-                      ),
-                    ),
-                    if (listing.price != null)
-                      Text(
-                        '₹${listing.price!.toStringAsFixed(0)}',
-                        style: AppTextStyle.titleLarge.copyWith(
-                          color: AppColors.accent,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                  ],
-                ),
-                const Divider(color: AppColors.border, height: 32),
-
-                // Description
-                Text('Description', style: AppTextStyle.titleSmall),
-                AppSpacing.spacing8.height,
-                Text(listing.description, style: AppTextStyle.bodyMedium),
-                const Divider(color: AppColors.border, height: 32),
-
-                // Specifications
-                Text('Specifications', style: AppTextStyle.titleSmall),
-                AppSpacing.spacing8.height,
-                _buildSpecRow(
-                  'Sub Category',
-                  listing.subCategory.toUpperCase(),
-                ),
-                if (listing.brand != null && listing.brand!.isNotEmpty)
-                  _buildSpecRow(
-                    'Brand',
-                    listing.brand!.replaceAll(RegExp(r'.*_'), '').toUpperCase(),
-                  ),
-                if (listing.model != null && listing.model!.isNotEmpty)
-                  _buildSpecRow(
-                    'Model',
-                    listing.model!.replaceAll('_', ' ').toUpperCase(),
-                  ),
-                if (listing.transmission != null &&
-                    listing.transmission!.isNotEmpty)
-                  _buildSpecRow(
-                    'Transmission',
-                    listing.transmission!.toUpperCase(),
-                  ),
-                if (listing.fuel != null && listing.fuel!.isNotEmpty)
-                  _buildSpecRow('Fuel Type', listing.fuel!.toUpperCase()),
-                if (listing.purpose != null && listing.purpose!.isNotEmpty)
-                  _buildSpecRow('Purpose', listing.purpose!.toUpperCase()),
-                if (listing.bhk != null && listing.bhk!.isNotEmpty)
-                  _buildSpecRow('BHK', '${listing.bhk} BHK'),
-                if (listing.cent != null)
-                  _buildSpecRow('Area (Cents)', '${listing.cent} Cents'),
-                if (listing.sqft != null)
-                  _buildSpecRow('Area (Sq Ft)', '${listing.sqft} Sq Ft'),
-                if (listing.meals != null && listing.meals!.isNotEmpty)
-                  _buildSpecRow('Meals Included', listing.meals!.toUpperCase()),
-                if (listing.size != null && listing.size!.isNotEmpty)
-                  _buildSpecRow('Size', listing.size!.toUpperCase()),
-                if (listing.kms != null)
-                  _buildSpecRow('KMs Driven', '${listing.kms} km'),
-                if (listing.year != null)
-                  _buildSpecRow('Year', listing.year.toString()),
-                if (listing.storage != null && listing.storage!.isNotEmpty)
-                  _buildSpecRow('Storage / RAM', listing.storage!),
-                if (listing.condition != null && listing.condition!.isNotEmpty)
-                  _buildSpecRow('Condition', listing.condition!),
-                if (listing.product != null && listing.product!.isNotEmpty)
-                  _buildSpecRow(
-                    'Product (Legacy)',
-                    listing.product!.toUpperCase().replaceAll('_', ' '),
-                  ),
-
-                AppSpacing.spacing16.height,
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: const Text(
-                      'Close',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildSpecRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: AppTextStyle.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          Text(
-            value,
-            style: AppTextStyle.bodyMedium.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

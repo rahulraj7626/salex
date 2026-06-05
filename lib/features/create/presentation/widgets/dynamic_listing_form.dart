@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salex/core/utils/app_colors.dart';
 import 'package:salex/core/utils/app_spacing.dart';
+import 'package:salex/core/utils/app_strings.dart';
 import 'package:salex/core/utils/app_text_style.dart';
 import 'package:salex/core/utils/enums.dart';
 import 'package:salex/core/utils/size_extension.dart';
@@ -97,7 +98,7 @@ class _DynamicListingFormState extends State<DynamicListingForm> {
             label: name,
             options: options,
             selectedValue: selectedVal,
-            placeholder: 'Select $name',
+            placeholder: AppStrings.selectField(name),
             isEnabled: isEnabled,
             errorText: errorText,
             onChanged: (val) {
@@ -119,7 +120,7 @@ class _DynamicListingFormState extends State<DynamicListingForm> {
         );
       }
 
-      formElements.add(AppSpacing.spacing20.height);
+      formElements.add(AppSpacing.spacing12.height);
     }
 
     return Column(
@@ -135,23 +136,25 @@ class _DynamicListingFormState extends State<DynamicListingForm> {
                 },
           icon: widget.state.isSaving
               ? const SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: AppSpacing.spacing20,
+                  height: AppSpacing.spacing20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: AppColors.white,
                   ),
                 )
               : const Icon(Icons.publish_rounded),
           label: Text(
-            widget.state.isSaving ? 'Publishing...' : 'Publish Listing',
+            widget.state.isSaving
+                ? AppStrings.publishing
+                : AppStrings.publishListing,
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.textPrimary,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+            foregroundColor: AppColors.white,
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.spacing12),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppSpacing.borderRadius12,
             ),
             elevation: 2,
           ),
@@ -171,9 +174,11 @@ class _DynamicListingFormState extends State<DynamicListingForm> {
     final keyboardType = type == 'number'
         ? TextInputType.number
         : (type == 'textarea' ? TextInputType.multiline : TextInputType.text);
-        
-    final textInputAction = type == 'textarea' ? TextInputAction.newline : TextInputAction.next;
-    
+
+    final textInputAction = type == 'textarea'
+        ? TextInputAction.newline
+        : TextInputAction.next;
+
     final inputFormatters = type == 'number'
         ? <TextInputFormatter>[
             FilteringTextInputFormatter.digitsOnly,
@@ -188,10 +193,13 @@ class _DynamicListingFormState extends State<DynamicListingForm> {
           children: [
             Text(label, style: AppTextStyle.labelLarge),
             const SizedBox(width: AppSpacing.spacing4),
-            const Text('*', style: TextStyle(color: AppColors.error)),
+            Text(
+              '*',
+              style: AppTextStyle.bodyLarge.copyWith(color: AppColors.error),
+            ),
           ],
         ),
-        const SizedBox(height: AppSpacing.spacing8),
+        const SizedBox(height: AppSpacing.spacing4),
         TextField(
           controller: controller,
           keyboardType: keyboardType,
@@ -205,27 +213,32 @@ class _DynamicListingFormState extends State<DynamicListingForm> {
             );
           },
           decoration: InputDecoration(
-            hintText: 'Enter $label',
+            hintText: AppStrings.getFieldHint(
+              categoryId: widget.state.selectedCategory ?? '',
+              subCategoryId: widget.state.selectedSubCategory ?? '',
+              fieldId: id,
+              label: label,
+            ),
             hintStyle: AppTextStyle.bodyMedium.copyWith(
               color: AppColors.textMuted,
             ),
             filled: true,
-            fillColor: AppColors.surfaceAccent.withValues(alpha: 0.5),
+            fillColor: AppColors.surface,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.spacing16,
-              vertical: 16,
+              horizontal: AppSpacing.spacing12,
+              vertical: AppSpacing.spacing8,
             ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.border),
+            border: const OutlineInputBorder(
+              borderRadius: AppSpacing.borderRadius12,
+              borderSide: BorderSide(color: AppColors.border),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.primary),
+            focusedBorder: const OutlineInputBorder(
+              borderRadius: AppSpacing.borderRadius12,
+              borderSide: BorderSide(color: AppColors.primary),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.border),
+            enabledBorder: const OutlineInputBorder(
+              borderRadius: AppSpacing.borderRadius12,
+              borderSide: BorderSide(color: AppColors.border),
             ),
             errorText: errorText,
             errorStyle: AppTextStyle.bodySmall.copyWith(color: AppColors.error),

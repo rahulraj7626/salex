@@ -20,17 +20,17 @@ class CategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppSpacing.borderRadius12,
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppSpacing.borderRadius12,
           border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
+              color: AppColors.shadowHeavy,
+              blurRadius: 4,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
@@ -38,17 +38,21 @@ class CategoryCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.all12,
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.primaryLight, size: 32),
+              child: Icon(
+                icon,
+                color: AppColors.primaryLight,
+                size: AppSpacing.spacing28,
+              ),
             ),
-            AppSpacing.spacing12.height,
+            AppSpacing.spacing8.height,
             Text(
               name,
-              style: AppTextStyle.titleMedium,
+              style: AppTextStyle.titleSmall,
               textAlign: TextAlign.center,
             ),
           ],

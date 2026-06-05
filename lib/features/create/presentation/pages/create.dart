@@ -4,6 +4,7 @@ import 'package:salex/core/constants/listing/create_form_fields.dart';
 import 'package:salex/core/constants/listing/main_listing.dart';
 import 'package:salex/core/utils/app_colors.dart';
 import 'package:salex/core/utils/app_spacing.dart';
+import 'package:salex/core/utils/app_strings.dart';
 import 'package:salex/core/utils/app_text_style.dart';
 import 'package:salex/core/utils/size_extension.dart';
 import 'package:salex/features/create/presentation/bloc/create_bloc.dart';
@@ -31,13 +32,13 @@ class CreateView extends StatelessWidget {
   String _getTitle(int step) {
     switch (step) {
       case 1:
-        return 'Create Listing';
+        return AppStrings.createListingTitle;
       case 2:
-        return 'Select Subcategory';
+        return AppStrings.selectSubcategoryTitle;
       case 3:
-        return 'Fill Details';
+        return AppStrings.fillDetailsTitle;
       default:
-        return 'Create Listing';
+        return AppStrings.createListingTitle;
     }
   }
 
@@ -48,7 +49,7 @@ class CreateView extends StatelessWidget {
         if (state.saveSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Listing published successfully!'),
+              content: Text(AppStrings.listingPublishedSuccess),
               backgroundColor: AppColors.accent,
             ),
           );
@@ -83,7 +84,7 @@ class CreateView extends StatelessWidget {
           ),
           body: SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.spacing16),
+              padding: const EdgeInsets.all(AppSpacing.spacing12),
               child: _buildStepContent(context, state),
             ),
           ),
@@ -109,21 +110,18 @@ class CreateView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Select Category', style: AppTextStyle.displayMedium),
+        Text(AppStrings.selectCategoryTitle, style: AppTextStyle.displayMedium),
         AppSpacing.spacing8.height,
-        Text(
-          'What kind of item are you listing today?',
-          style: AppTextStyle.bodyMedium,
-        ),
-        AppSpacing.spacing24.height,
+        Text(AppStrings.selectCategorySubtitle, style: AppTextStyle.bodyMedium),
+        AppSpacing.spacing16.height,
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.1,
+            crossAxisCount: 3,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            childAspectRatio: 1.0,
           ),
           itemCount: mainListing.length,
           itemBuilder: (context, index) {
@@ -151,22 +149,26 @@ class CreateView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Select Subcategory', style: AppTextStyle.displayMedium),
+        Text(
+          AppStrings.selectSubcategoryTitle,
+          style: AppTextStyle.displayMedium,
+        ),
         AppSpacing.spacing8.height,
         Text(
-          'Choose the specific subcategory for your listing.',
+          AppStrings.selectSubcategorySubtitle,
           style: AppTextStyle.bodyMedium,
         ),
-        AppSpacing.spacing24.height,
+        AppSpacing.spacing16.height,
         ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: subs.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          separatorBuilder: (_, _) => AppSpacing.spacing8.height,
           itemBuilder: (context, index) {
             final sub = subs[index];
             return SubCategoryListTile(
               name: sub['name'] as String,
+              icon: sub['icon'] as IconData?,
               onTap: () {
                 context.read<CreateBloc>().add(
                   SelectSubCategoryEvent(sub['id'] as String),
@@ -192,13 +194,13 @@ class CreateView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Listing Details', style: AppTextStyle.displayMedium),
+        Text(AppStrings.listingDetailsTitle, style: AppTextStyle.displayMedium),
         AppSpacing.spacing4.height,
         Text(
-          'Category: ${categoryData['name'] ?? state.selectedCategory} > ${subData['name']}',
+          '${AppStrings.categoryLabel}${categoryData['name'] ?? state.selectedCategory} > ${subData['name']}',
           style: AppTextStyle.bodySmall.copyWith(color: AppColors.primaryLight),
         ),
-        AppSpacing.spacing24.height,
+        AppSpacing.spacing16.height,
         DynamicListingForm(state: state, fields: fields),
       ],
     );
